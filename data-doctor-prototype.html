@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Doctor — прототип для Pocket</title>
+<meta name="claude:search" content="Клікабельний прототип AI-фічі Data Doctor для застосунку Pocket: вхідні транзакції, перевірки та результат для користувача. Чотири тест-кейси на даних Pocket: чисті дані, дублікат, прогалина синхронізації, виправлена категорія. Схоже на демо фінтех-застосунку для особистих фінансів.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#EDF1F5;--panel:#fff;--ink:#16212B;--mute:#566675;--line:#D5DDE5;--ok:#0F766E;--warn:#9A4A06;--bad:#B42318;--okbg:#E3F4F1;--warnbg:#FEF3E2;--btn:#16212B;--btnink:#fff;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1720;--panel:#17212C;--ink:#E7EDF3;--mute:#9AA9B8;--line:#2A3846;--ok:#4FD1C5;--warn:#F6AD55;--bad:#FC8181;--okbg:#10332F;--warnbg:#3A2C14;--btn:#E7EDF3;--btnink:#0F1720}}
+:root[data-theme="dark"]{--bg:#0F1720;--panel:#17212C;--ink:#E7EDF3;--mute:#9AA9B8;--line:#2A3846;--ok:#4FD1C5;--warn:#F6AD55;--bad:#FC8181;--okbg:#10332F;--warnbg:#3A2C14;--btn:#E7EDF3;--btnink:#0F1720}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:68ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font:inherit;font-weight:600;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.meta{color:var(--mute);font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.col h2{font-size:18px;margin:0 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.flag td{background:var(--warnbg)}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mark{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--ok)}
+.mark.warn{background:var(--warn)}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;font-size:15px}
+.tile small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
+.tile.ok{background:var(--okbg);border-color:var(--ok)}
+.tile.warn{background:var(--warnbg);border-color:var(--warn)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+.btns button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.foot{margin-top:20px;font-size:14px;color:var(--mute);max-width:80ch}
+button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Data Doctor для Pocket</h1>
+<p class="lead">AI-перевірка банківських даних перед тим, як користувач побачить інсайт. Обери тест-кейс і пройди шлях: вхідні дані, обробка, результат.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Тест-кейси"></div>
+<p class="meta" id="meta"></p>
+<div class="grid">
+<section class="col"><h2>1. Вхідні дані</h2><p class="sub">Що Pocket знає про користувача за 14 днів</p><div id="inp"></div></section>
+<section class="col"><h2>2. Обробка</h2><p class="sub">Перевірки правилами; модель лише пише пояснення</p><ul class="chk" id="chk"></ul></section>
+<section class="col"><h2>3. Що побачить користувач</h2><p class="sub">Екран застосунку</p><div id="out" aria-live="polite"></div></section>
+</div>
+<p class="foot">Це прототип: тексти Data Doctor підготовлено заздалегідь за правилами. У продукті дублікати, прогалини та суми визначає код, а пояснення пише модель Lite. Усі дані взято з Data #1.a–c кейсу.</p>
+</div>
+<script>
+var C=[
+{n:"Чисті дані",m:"Інсайт I0001 · користувач U0001 · 31 серп. 2026 · вікно 18–31 серп. · категорія Shopping",
+ facts:[["Сума в інсайті","$105,64"],["Сума за транзакціями","$105,64"],["Збої синхронізації","0"],["Дублікати","0"]],
+ chk:[[0,"Транзакції імпортуються без пропусків"],[0,"Дублікатів немає"],[0,"Сума в інсайті збігається з транзакціями"]],
+ tile:["ok","Data Doctor мовчить","Проблем немає, тож фіча нічого не змінює й не відволікає."],
+ insight:"Shopping: $105,64 за 14 днів. Спробуйте тижневий ліміт $42."},
+{n:"Дублікат",m:"Інсайт I0012 · користувач U0012 · 24 лип. 2026 · вікно 11–24 лип. · усі категорії",
+ head:["Дата","Тип","Продавець","Сума"],
+ rows:[["17 лип.","витрата","Pizza Corner","15,77"],["19 лип.","витрата","Tesco","42,04"],["19 лип.","витрата","Energy Co","46,16"],["21 лип.","витрата","Pizza Corner","9,45"],["21 лип.","витрата","Bistro Olive","23,38"],["21 лип.","дублікат","Pizza Corner","9,45",1],["22 лип.","витрата","Allegro","81,47"]],
+ chk:[[0,"Збоїв синхронізації немає"],[1,"Знайдено дубль: Pizza Corner $9,45 двічі за 21 лип. (E00148 і E00150)"],[1,"Без виправлення інсайт показав би $227,72 замість $218,27"]],
+ insight:"Ви витратили $227,72 за 14 днів — вище за звичний темп.",
+ tile:["warn","Схоже, одну покупку записано двічі","Pizza Corner, $9,45, 21 лип. Об’єднати записи?"],
+ yes:"Об’єднати",no:"Це не дубль",
+ yesR:["ok","Об’єднано","Нова сума за 14 днів: $218,27. Інсайт оновлено."],
+ noR:["ok","Залишили як є","Цю покупку більше не позначатимемо. Інсайт показує $227,72."]},
+{n:"Прогалина синхронізації",m:"Інсайт I0005 · користувач U0006 · 28 серп. 2026 · вікно 15–28 серп. · усі категорії",
+ head:["Подія","Продавець","Сума","Імпортовано"],
+ rows:[["18 серп. витрата","Uber Eats","11,17","18 серп."],["18 серп. витрата","Uber","34,90","18 серп."],["24 серп. збій","банк мовчить 3+ дні","—","—",1],["25 серп. витрата","Zalando","19,23","4 вер."],["25 серп. витрата","Steam","17,96","31 серп."],["25 серп. дублікат","Zalando","19,23","4 вер."],["27 серп. збій","банк мовчить 3+ дні","—","—",1]],
+ chk:[[1,"Збій синхронізації 24 і 27 серп.: транзакції не надходили 3+ дні"],[1,"На 28 серп. у системі лише $46,07, а пізніше імпортувалося ще $37,19"],[1,"Сума в інсайті ненадійна, тому інсайт із цифрою блокується"]],
+ insight:"Ви витратили $46,07 за 14 днів — вище за звичний темп.",
+ tile:["warn","Дані неповні","Банк не передавав транзакції 24–28 серп. Інсайт із сумою поки не показуємо."],
+ yes:"Перепідключити банк",no:"Нагадати пізніше",
+ yesR:["ok","Чекаємо оновлення","Інсайт з’явиться, коли транзакції імпортуються. Після синхронізації сума виявилась $83,26, а не $46,07."],
+ noR:["warn","Інсайт ховаємо","Нагадаємо про банк завтра. Цифр, яким не можна вірити, не показуємо."]},
+{n:"Виправлена категорія",m:"Інсайт I0189 · користувач U0224 · 6 серп. 2026 · вікно 24 лип.–6 серп. · категорія Groceries",
+ facts:[["Продавець","Carrefour"],["Сума транзакції","$14,52"],["Категорія системи","Shopping"],["Категорія користувача","Groceries"],["Groceries з виправленням","$49,18"],["Groceries без виправлення","$34,66"]],
+ chk:[[1,"Користувач змінив категорію Carrefour з Shopping на Groceries"],[1,"Без правила система знову помилиться з наступною покупкою"],[0,"Сума $49,18 уже враховує виправлення"]],
+ insight:"Groceries: $49,18 за 14 днів, з урахуванням вашого виправлення.",
+ tile:["warn","Запам’ятати виправлення?","Carrefour: Shopping → Groceries. Застосувати до наступних покупок у цьому магазині?"],
+ yes:"Так, застосувати",no:"Лише ця покупка",
+ yesR:["ok","Правило збережено","Наступні інсайти про Groceries враховуватимуть Carrefour автоматично."],
+ noR:["ok","Залишили як є","Виправлення діє лише для цієї покупки."]}
+];
+var cur=0,done=null;
+function $(i){return document.getElementById(i)}
+function tile(t){return '<div class="tile '+t[0]+'"><small>Data Doctor</small><b>'+t[1]+'</b><br>'+t[2]+'</div>'}
+function show(){
+ var c=C[cur],h='';
+ $("meta").textContent=c.m;
+ if(c.rows){h='<div class="scroll"><table><tr>'+c.head.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+c.rows.map(function(r){return '<tr'+(r[r.length-1]===1?' class="flag"':'')+'>'+r.filter(function(x){return x!==1}).map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>';}
+ else{h='<dl>'+c.facts.map(function(f){return '<dt>'+f[0]+'</dt><dd>'+f[1]+'</dd>'}).join('')+'</dl>';}
+ $("inp").innerHTML=h;
+ $("chk").innerHTML=c.chk.map(function(k){return '<li><span class="mark'+(k[0]?' warn':'')+'" aria-hidden="true">'+(k[0]?'!':'✓')+'</span><span>'+k[1]+'</span></li>'}).join('');
+ var o='';
+ if(done===null){
+  o=(c.yes?'':'')+tile(c.tile);
+  o+='<div class="tile"><small>AI Insights (без Data Doctor)</small>'+c.insight+'</div>';
+  if(c.yes)o+='<div class="btns"><button id="y">'+c.yes+'</button><button class="alt" id="n">'+c.no+'</button></div>';
+ }else{o=tile(done);}
+ $("out").innerHTML=o;
+ if(c.yes&&done===null){$("y").onclick=function(){done=c.yesR;show()};$("n").onclick=function(){done=c.noR;show()};}
+ [].forEach.call($("tabs").children,function(b,i){b.setAttribute("aria-pressed",i===cur)});
+}
+C.forEach(function(c,i){var b=document.createElement("button");b.textContent=(i+1)+". "+c.n;b.onclick=function(){cur=i;done=null;show()};$("tabs").appendChild(b)});
+show();
+</script>
+</body>
+</html>
